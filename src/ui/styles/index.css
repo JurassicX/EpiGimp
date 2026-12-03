@@ -50,7 +50,8 @@ button:hover {
   border-color: var(--accent-border);
 }
 
-input[type="number"] {
+input[type="number"],
+.brush-options select {
   box-sizing: border-box;
   width: 100%;
   padding: 6px 8px;
@@ -61,7 +62,8 @@ input[type="number"] {
   border-radius: 6px;
 }
 
-input[type="number"]:focus {
+input[type="number"]:focus,
+.brush-options select:focus {
   outline: none;
   border-color: var(--accent-border);
 }

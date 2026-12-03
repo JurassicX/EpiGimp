@@ -53,7 +53,8 @@
   font-size: 12px;
 }
 
-.brush-options input[type="number"] {
+.brush-options input[type="number"],
+.brush-options select {
   padding: 4px 8px;
 }
 
@@ -64,4 +65,16 @@
 .apply {
   width: 100%;
   margin-top: 12px;
+}
+
+.effect-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.brush-options select {
+  padding-right: 2px;
+  font-size: 12px;
 }

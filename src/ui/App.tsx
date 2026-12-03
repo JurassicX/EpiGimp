@@ -9,6 +9,7 @@ import {
   createDocument,
   createLayer,
   createMask,
+  activeTarget,
   type BlendMode,
   type EpiDocument,
 } from "./core/document";
@@ -23,6 +24,7 @@ import { DEFAULT_PANELS, type PanelVisibility } from "./core/panels";
 import { DEFAULT_BRUSH, type BrushSettings } from "./brush/drawSquare";
 import { drawText } from "./brush/text";
 import type { Point } from "./mouse/mouseEvent";
+import { applyEffect, type Effect } from "./core/convolution";
 import { FILE_EXTENSIONS, type ExportFormat } from "./core/exportFormat";
 import { NewDocumentDialog } from "./components/NewDocumentDialog";
 import {
@@ -150,6 +152,28 @@ export function App() {
       pixels: captureChange(active.ctx, copy, area),
     });
     setDoc(next);
+  }
+
+  function applyEffectToLayer(effect: Effect, blockSize: number) {
+    const target = activeTarget(doc);
+    if (!target) return;
+
+    const copy = copyCanvas(target.canvas);
+    const image = target.ctx.getImageData(0, 0, doc.width, doc.height);
+    const result = new OffscreenCanvas(doc.width, doc.height);
+    result
+      .getContext("2d")
+      ?.putImageData(applyEffect(image, effect, blockSize), 0, 0);
+
+    target.ctx.save();
+    if (doc.selection) target.ctx.clip(doc.selection.path);
+    target.ctx.clearRect(0, 0, doc.width, doc.height);
+    target.ctx.drawImage(result, 0, 0);
+    target.ctx.restore();
+
+    const area = { x: 0, y: 0, width: doc.width, height: doc.height };
+    record({ pixels: captureChange(target.ctx, copy, area) });
+    showDoc(doc);
   }
 
   const openFile = useCallback((file: File) => {
@@ -318,6 +342,7 @@ export function App() {
           filters={activeFilters}
           onFilterChange={setFilter}
           onApplyFilters={applyFilters}
+          onApplyEffect={applyEffectToLayer}
           onOpenFile={openFile}
           onSaveImage={saveImage}
           onNewDocument={() => setShowNewDialog(true)}
