@@ -5,6 +5,17 @@ import type { BrushSettings } from "./drawSquare";
 const dab = new OffscreenCanvas(1, 1);
 const dabCtx = dab.getContext("2d")!;
 
+export function dabArea(pos: MousePos, brush: BrushSettings) {
+  const radius = (brush.size / 2) * pos.pressure;
+  const side = Math.ceil(radius * 4) + 2;
+  return {
+    radius,
+    side,
+    left: Math.floor(pos.x - side / 2),
+    top: Math.floor(pos.y - side / 2),
+  };
+}
+
 export function drawClone(
   pos: MousePos,
   doc: EpiDocument,
@@ -15,10 +26,7 @@ export function drawClone(
   const target = activeTarget(doc);
   if (!target) return;
 
-  const radius = (brush.size / 2) * pos.pressure;
-  const side = Math.ceil(radius * 4) + 2;
-  const left = Math.floor(pos.x - side / 2);
-  const top = Math.floor(pos.y - side / 2);
+  const { radius, side, left, top } = dabArea(pos, brush);
 
   dab.width = side;
   dab.height = side;

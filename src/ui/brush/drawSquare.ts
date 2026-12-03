@@ -1,6 +1,7 @@
 import { activeTarget, type EpiDocument } from "../core/document";
 import type { MousePos } from "../mouse/mouseEvent";
 import type { SelectShape } from "../core/selection";
+import type { GradientShape } from "./gradient";
 
 export type BrushType =
   | "brush"
@@ -12,7 +13,9 @@ export type BrushType =
   | "clone"
   | "move"
   | "transform"
-  | "text";
+  | "text"
+  | "gradient"
+  | "smudge";
 
 export const BRUSH_TYPE: Record<BrushType, number> = {
   brush: 1,
@@ -25,6 +28,8 @@ export const BRUSH_TYPE: Record<BrushType, number> = {
   move: 8,
   transform: 9,
   text: 10,
+  gradient: 11,
+  smudge: 12,
 };
 
 export interface BrushSettings {
@@ -36,6 +41,9 @@ export interface BrushSettings {
   fontFamily: string;
   fontSize: number;
   selectShape: SelectShape;
+  gradientColor: string;
+  gradientShape: GradientShape;
+  strength: number;
   brushType: BrushType;
 }
 
@@ -48,6 +56,9 @@ export const DEFAULT_BRUSH: BrushSettings = {
   fontFamily: "sans-serif",
   fontSize: 48,
   selectShape: "rectangle",
+  gradientColor: "#ffffff",
+  gradientShape: "linear",
+  strength: 0.5,
   brushType: "brush",
 };
 

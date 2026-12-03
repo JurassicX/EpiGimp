@@ -27,6 +27,8 @@ import {
 } from "../core/selection";
 import { fillAt, selectAt } from "../brush/fill";
 import { drawClone } from "../brush/clone";
+import { drawGradient } from "../brush/gradient";
+import { drawSmudge, pickUp } from "../brush/smudge";
 import { LINE_HEIGHT } from "../brush/text";
 import {
   CORNERS,
@@ -81,7 +83,7 @@ export function CanvasArea({
   const cloneSource = useRef<Point | null>(null);
   const cloneOffset = useRef<Point | null>(null);
   const [cloneMark, setCloneMark] = useState<Point | null>(null);
-  const moveStart = useRef<Point | null>(null);
+  const dragStart = useRef<Point | null>(null);
   const transformSource = useRef<OffscreenCanvas | null>(null);
   const transformBounds = useRef<SelectionRect | null>(null);
   const transformDrag = useRef<TransformDrag | null>(null);
@@ -387,6 +389,7 @@ export function CanvasArea({
   function dab(pos: MousePos) {
     if (cloneOffset.current && strokeSnapshot.current)
       drawClone(pos, doc, brush, strokeSnapshot.current, cloneOffset.current);
+    else if (brush.brushType === "smudge") drawSmudge(pos, doc, brush);
     else drawCircle(pos, doc, brush);
   }
 
@@ -443,11 +446,11 @@ export function CanvasArea({
 
     if (brush.brushType === "transform" || brush.brushType === "text") return;
 
-    if (brush.brushType === "move") {
+    if (brush.brushType === "move" || brush.brushType === "gradient") {
       const target = activeTarget(doc);
       if (!target) return;
       strokeSnapshot.current = copyCanvas(target.canvas);
-      moveStart.current = pos;
+      dragStart.current = pos;
       return;
     }
 
@@ -485,6 +488,8 @@ export function CanvasArea({
       };
     }
 
+    if (brush.brushType === "smudge") pickUp(pos, doc, brush);
+
     const target = activeTarget(doc);
     strokeSnapshot.current = target ? copyCanvas(target.canvas) : null;
     stroke.current = [pos];
@@ -494,14 +499,16 @@ export function CanvasArea({
   function handlePointerMove(ev: React.PointerEvent<HTMLCanvasElement>) {
     const target = activeTarget(doc);
 
-    if (moveStart.current && strokeSnapshot.current && target) {
+    if (dragStart.current && strokeSnapshot.current && target) {
       const pos = getMousePos(ev.currentTarget, ev);
+      const isMove = brush.brushType === "move";
       target.ctx.clearRect(0, 0, doc.width, doc.height);
       target.ctx.drawImage(
         strokeSnapshot.current,
-        Math.round(pos.x - moveStart.current.x),
-        Math.round(pos.y - moveStart.current.y),
+        isMove ? Math.round(pos.x - dragStart.current.x) : 0,
+        isMove ? Math.round(pos.y - dragStart.current.y) : 0,
       );
+      if (!isMove) drawGradient(doc, brush, dragStart.current, pos);
       redraw();
       return;
     }
@@ -533,7 +540,7 @@ export function CanvasArea({
           captureChange(target.ctx, strokeSnapshot.current, region),
         );
     }
-    if (moveStart.current && strokeSnapshot.current && target) {
+    if (dragStart.current && strokeSnapshot.current && target) {
       const area = { x: 0, y: 0, width: doc.width, height: doc.height };
       onPixelsChange(captureChange(target.ctx, strokeSnapshot.current, area));
     }
@@ -542,7 +549,7 @@ export function CanvasArea({
     stroke.current = null;
     strokeSnapshot.current = null;
     cloneOffset.current = null;
-    moveStart.current = null;
+    dragStart.current = null;
     selectionPoints.current = null;
   }
 

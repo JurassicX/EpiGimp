@@ -3,6 +3,7 @@ import type { BrushSettings, BrushType } from "../brush/drawSquare";
 import { EFFECT_NAMES, type Effect } from "../core/convolution";
 import { EXPORT_FORMATS, type ExportFormat } from "../core/exportFormat";
 import { FONT_FAMILIES } from "../brush/text";
+import { GRADIENT_SHAPES, type GradientShape } from "../brush/gradient";
 import { SELECT_SHAPES, type SelectShape } from "../core/selection";
 import { Slider } from "../components/Slider";
 import type { FilterSettings } from "../core/filters";
@@ -163,6 +164,18 @@ export function ToolPanel({
             >
               texte
             </button>
+            <button
+              className={toolClass("gradient")}
+              onClick={() => onBrushChange({ brushType: "gradient" })}
+            >
+              dégradé
+            </button>
+            <button
+              className={toolClass("smudge")}
+              onClick={() => onBrushChange({ brushType: "smudge" })}
+            >
+              doigt
+            </button>
           </div>
           <div className="brush-options">
             <label htmlFor="brush-color">color</label>
@@ -207,6 +220,51 @@ export function ToolPanel({
                 onBrushChange({ opacity: Number(event.target.value) })
               }
             />
+            {brush.brushType === "gradient" && (
+              <>
+                <label htmlFor="gradient-color">second color</label>
+                <input
+                  id="gradient-color"
+                  type="color"
+                  value={brush.gradientColor}
+                  onChange={(event) =>
+                    onBrushChange({ gradientColor: event.target.value })
+                  }
+                />
+                <label htmlFor="gradient-shape">gradient</label>
+                <select
+                  id="gradient-shape"
+                  value={brush.gradientShape}
+                  onChange={(event) =>
+                    onBrushChange({
+                      gradientShape: event.target.value as GradientShape,
+                    })
+                  }
+                >
+                  {GRADIENT_SHAPES.map((shape) => (
+                    <option key={shape} value={shape}>
+                      {shape}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+            {brush.brushType === "smudge" && (
+              <>
+                <label htmlFor="smudge-strength">strength</label>
+                <input
+                  id="smudge-strength"
+                  type="number"
+                  value={brush.strength}
+                  min={0}
+                  max={1}
+                  step={0.1}
+                  onChange={(event) =>
+                    onBrushChange({ strength: Number(event.target.value) })
+                  }
+                />
+              </>
+            )}
             {brush.brushType === "select" && (
               <>
                 <label htmlFor="brush-select-shape">shape</label>
