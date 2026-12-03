@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { BrushSettings, BrushType } from "../brush/drawSquare";
+import { EFFECT_NAMES, type Effect } from "../core/convolution";
 import { EXPORT_FORMATS, type ExportFormat } from "../core/exportFormat";
 import { FONT_FAMILIES } from "../brush/text";
 import { SELECT_SHAPES, type SelectShape } from "../core/selection";
@@ -15,6 +16,7 @@ interface ToolPanelProps {
   filters: FilterSettings;
   onFilterChange: (key: keyof FilterSettings, value: number) => void;
   onApplyFilters: () => void;
+  onApplyEffect: (effect: Effect, blockSize: number) => void;
   onOpenFile: (file: File) => void;
   onSaveImage: (format: ExportFormat, quality: number) => void;
   onNewDocument: () => void;
@@ -27,12 +29,14 @@ export function ToolPanel({
   filters,
   onFilterChange,
   onApplyFilters,
+  onApplyEffect,
   onOpenFile,
   onSaveImage,
   onNewDocument,
 }: ToolPanelProps) {
   const [format, setFormat] = useState<ExportFormat>("png");
   const [quality, setQuality] = useState(90);
+  const [blockSize, setBlockSize] = useState(8);
 
   function toolClass(type: BrushType) {
     return brush.brushType === type ? "active" : "";
@@ -325,6 +329,27 @@ export function ToolPanel({
           <button className="primary apply" onClick={onApplyFilters}>
             appliquer
           </button>
+          <div className="effect-buttons">
+            {(Object.keys(EFFECT_NAMES) as Effect[]).map((effect) => (
+              <button
+                key={effect}
+                onClick={() => onApplyEffect(effect, blockSize)}
+              >
+                {EFFECT_NAMES[effect]}
+              </button>
+            ))}
+          </div>
+          <div className="brush-options">
+            <label htmlFor="block-size">block size</label>
+            <input
+              id="block-size"
+              type="number"
+              value={blockSize}
+              min={2}
+              max={200}
+              onChange={(event) => setBlockSize(Number(event.target.value))}
+            />
+          </div>
         </section>
       )}
     </aside>
